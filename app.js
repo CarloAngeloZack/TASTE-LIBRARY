@@ -2,7 +2,8 @@ const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,"0");
 const total=ENTRIES.length, cats=[...new Set(ENTRIES.map(e=>e.category))];
 let cat="ALL", term="";
 const img=e=>e.image?`style="background-image:url('${e.image}')"`:"";
-const media=(e,big)=>e.video?(big?`<video class="vid" src="${e.video}" poster="${e.image}" controls autoplay loop muted playsinline></video>`:`<div class="img"><video src="${e.video}" poster="${e.image}" muted loop playsinline preload="metadata"></video></div>`):`<div class="img" ${img(e)}></div>`;
+const driveId=u=>(u.match(/[?&]id=([^&]+)/)||[])[1];
+const media=(e,big)=>e.video&&driveId(e.video)?`<div class="img"><iframe src="https://drive.google.com/file/d/${driveId(e.video)}/preview" loading="lazy" allow="autoplay; fullscreen" allowfullscreen style="width:100%;height:${big?"62vh":"100%"};border:0;display:block;${big?"":"pointer-events:none"}"></iframe></div>`:e.video?(big?`<video class="vid" src="${e.video}" poster="${e.image}" controls autoplay loop muted playsinline></video>`:`<div class="img"><video src="${e.video}#t=0.1" poster="${e.image}" muted loop playsinline preload="auto" referrerpolicy="no-referrer"></video></div>`):`<div class="img" ${img(e)}></div>`;
 const io=new IntersectionObserver(es=>es.forEach(x=>x.isIntersecting?x.target.play().catch(()=>{}):x.target.pause()),{threshold:.5});
 function chips(){
   $("#chips").innerHTML=["ALL",...cats].map(c=>{
